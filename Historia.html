@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>História — Organização de Prata</title>
+  <style>
+    body {
+      font-family: 'Times New Roman', serif;
+      background: #1e1e1e;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #c0392b;
+    }
+    h1 {
+      margin-bottom: 20px;
+      font-size: 2rem;
+      color: #e74c3c;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.7);
+    }
+    .container {
+      max-width: 800px;
+      background: #2c2c2c;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.5);
+      border: 2px solid #c0392b;
+      color: #e74c3c;
+      text-align: justify;
+      line-height: 1.6;
+    }
+    textarea {
+      width: 100%;
+      height: 200px;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid #c0392b;
+      border-radius: 8px;
+      background: #1e1e1e;
+      color: #fff;
+      resize: vertical;
+    }
+    .controls {
+      margin-top: 15px;
+      text-align: right;
+    }
+    .controls button {
+      margin: 5px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      background: #c0392b;
+      color: #fff;
+    }
+    .controls button:hover {
+      background: #e74c3c;
+    }
+    .navbar {
+      margin-bottom: 20px;
+    }
+    .navbar a {
+      margin: 0 10px;
+      text-decoration: none;
+      color: #e74c3c;
+      font-weight: bold;
+    }
+    .navbar a:hover {
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <h1>História do Grupo</h1>
+
+  <!-- Navegação -->
+  <nav class="navbar">
+    <a href="index.html">Início</a>
+    <a href="hierarquia.html">Hierarquia</a>
+    <a href="Investimento.html">Investimentos</a>
+    <a href="recados.html">Recados</a>
+    <a href="Historia.html">História</a>
+  </nav>
+
+  <div class="container">
+    <p id="historiaTexto">
+      Aqui você pode escrever a história da Organização de Prata, contando a origem, os marcos importantes e os feitos do grupo.
+    </p>
+
+    <textarea id="historiaInput" placeholder="Escreva ou edite a história do grupo aqui..."></textarea>
+
+    <div class="controls">
+      <button onclick="salvarHistoria()">Salvar História</button>
+      <button onclick="limparHistoria()">Limpar</button>
+    </div>
+  </div>
+
+  <script>
+    // Carregar história salva
+    document.addEventListener("DOMContentLoaded", () => {
+      const historiaSalva = localStorage.getItem("historiaGrupo");
+      if (historiaSalva) {
+        document.getElementById("historiaTexto").innerText = historiaSalva;
+        document.getElementById("historiaInput").value = historiaSalva;
+      }
+    });
+
+    // Salvar
+    function salvarHistoria() {
+      const texto = document.getElementById("historiaInput").value.trim();
+      if (!texto) {
+        alert("Digite a história antes de salvar.");
+        return;
+      }
+      localStorage.setItem("historiaGrupo", texto);
+      document.getElementById("historiaTexto").innerText = texto;
+      alert("História salva com sucesso!");
+    }
+
+    // Limpar
+    function limparHistoria() {
+      if (confirm("Tem certeza que deseja apagar a história?")) {
+        localStorage.removeItem("historiaGrupo");
+        document.getElementById("historiaTexto").innerText = "A história ainda não foi escrita.";
+        document.getElementById("historiaInput").value = "";
+      }
+    }
+  </script>
+</body>
+</html>

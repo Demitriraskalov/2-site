@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Recados — Organização de Prata</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Recados (Mural)</h1>
+    <nav class="navbar">
+      <a href="index.html">Início</a>
+      <a href="hierarquia.html">Hierarquia</a>
+      <a href="Investimento.html">Investimentos</a>
+      <a href="recados.html">Recados</a>
+      <a href="projeto.html">Projeto</a>
+      <a href="membros.html">membros</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="container">
+      <h2>Novo recado</h2>
+      <input id="autorRecado" placeholder="Seu nome (aparecerá no recado)">
+      <textarea id="textoRecado" rows="4" placeholder="Escreva seu recado..."></textarea>
+      <div style="display:flex; gap:8px;">
+        <button onclick="adicionarRecado()">Postar</button>
+        <button onclick="limparRecados()">Limpar mural</button>
+      </div>
+
+      <h3 style="margin-top:18px">Mural</h3>
+      <ul id="listaRecados"></ul>
+      <p class="footer-note">Recados ficam salvos localmente. Abra em outra aba para testar atualização em tempo real.</p>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    let recados = JSON.parse(localStorage.getItem("recados") || "[]");
+
+    function renderRecados(){
+      const ul = document.getElementById("listaRecados"); if(!ul) return;
+      ul.innerHTML = "";
+      // mostrar do mais recente para o mais antigo
+      recados.slice().reverse().forEach((r,i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<strong>${r.autor}</strong> <span class="small-muted">(${r.data})</span><div style="margin-top:6px">${r.texto}</div>`;
+        ul.appendChild(li);
+      });
+    }
+
+    function adicionarRecado(){
+      const autor = document.getElementById("autorRecado").value.trim() || "Anônimo";
+      const texto = document.getElementById("textoRecado").value.trim();
+      if(!texto) return alert("Digite o recado");
+      recados.push({ autor, texto, data: new Date().toLocaleString() });
+      localStorage.setItem("recados", JSON.stringify(recados));
+      document.getElementById("textoRecado").value = "";
+      document.getElementById("autorRecado").value = "";
+      renderRecados();
+    }
+
+    function limparRecados(){
+      if(!confirm("Apagar todos os recados?")) return;
+      recados = []; localStorage.removeItem("recados"); renderRecados();
+    }
+
+    // atualiza se outra aba mudou os recados
+    window.addEventListener('storage', (e) => {
+      if(e.key === 'recados') { recados = JSON.parse(localStorage.getItem('recados') || '[]'); renderRecados(); }
+      if(e.key === 'orgData') { /* opcional: atualizar hierarquia em outra aba (se a página visível); não necessário aqui */ }
+      if(e.key === 'investimentos') { /* idem */ }
+    });
+
+    // init
+    renderRecados();
+  </script>
+</body>
+</html>
+

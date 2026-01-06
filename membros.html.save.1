@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Membros — Organização de Prata</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .membro {
+      background: #2c2c2c;
+      border: 2px solid #c0392b;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 10px;
+      color: #fff;
+      width: 220px;
+      text-align: center;
+    }
+    .membro img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #c0392b;
+      margin-bottom: 10px;
+    }
+    .lista-membros {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Membros</h1>
+    <nav class="navbar">
+      <a href="index.html">Início</a>
+      <a href="hierarquia.html">Hierarquia</a>
+      <a href="investimentos.html">Investimentos</a>
+      <a href="recados.html">Recados</a>
+      <a href="historia.html">História</a>
+      <a href="projetos.html">Projetos</a>
+      <a href="membros.html">Membros</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>Lista de Membros</h2>
+    <div class="controls">
+      <input type="text" id="nomeMembro" placeholder="Nome" />
+      <input type="text" id="cargoMembro" placeholder="Cargo" />
+      <input type="file" id="fotoMembro" accept="image/*" />
+      <button onclick="adicionarMembro()">Adicionar</button>
+      <button onclick="limparMembros()">Limpar Tudo</button>
+    </div>
+
+    <div class="lista-membros" id="listaMembros"></div>
+  </main>
+
+  <script>
+    let membros = JSON.parse(localStorage.getItem("membros")) || [];
+
+    function salvarMembros() {
+      localStorage.setItem("membros", JSON.stringify(membros));
+    }
+
+    function renderMembros() {
+      const container = document.getElementById("listaMembros");
+      container.innerHTML = "";
+      membros.forEach((m, i) => {
+        container.innerHTML += `
+          <div class="membro">
+            ${m.foto ? `<img src="${m.foto}" alt="${m.nome}">` : ""}
+            <h3>${m.nome}</h3>
+            <p>${m.cargo}</p>
+            <button onclick="removerMembro(${i})">Remover</button>
+          </div>
+        `;
+      });
+    }
+
+    function adicionarMembro() {
+      const nome = document.getElementById("nomeMembro").value.trim();
+      const cargo = document.getElementById("cargoMembro").value.trim();
+      const file = document.getElementById("fotoMembro").files[0];
+
+      if (!nome || !cargo) {
+        alert("Preencha nome e cargo!");
+        return;
+      }
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          membros.push({ nome, cargo, foto: e.target.result });
+          salvarMembros();
+          renderMembros();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        membros.push({ nome, cargo, foto: null });
+        salvarMembros();
+        renderMembros();
+      }
+
+      document.getElementById("nomeMembro").value = "";
+      document.getElementById("cargoMembro").value = "";
+      document.getElementById("fotoMembro").value = "";
+    }
+
+    function removerMembro(i) {
+      membros.splice(i, 1);
+      salvarMembros();
+      renderMembros();
+    }
+
+    function limparMembros() {
+      if (confirm("Deseja apagar todos os membros?")) {
+        membros = [];
+        salvarMembros();
+        renderMembros();
+      }
+    }
+
+    renderMembros();
+  </script>
+</body>
+</html>
+

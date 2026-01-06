@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Investimentos — Organização de Prata</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Investimentos</h1>
+    <nav class="navbar">
+      <a href="index.html">Início</a>
+      <a href="hierarquia.html">Hierarquia</a>
+      <a href="Investimentos.html">Investimentos</a>
+      <a href="recados.html">Recados</a>
+      <a href="Historia.html">historia</a>
+      <a href="projeto.html">Projeto</a>
+      <a href="membros.html">Membros</a>
+
+
+
+    </nav>
+  </header>
+
+  <main>
+    <div class="container">
+      <h2>Registrar investimento</h2>
+      <input id="nomeInvest" placeholder="Nome do investimento (ex: negócio X)">
+      <input id="valorInvest" type="number" placeholder="Valor (R$)">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+        <button onclick="adicionarInvestimento()">Adicionar</button>
+        <button onclick="limparInvestimentos()">Limpar todos</button>
+      </div>
+
+      <h3 style="margin-top:18px">Resumo</h3>
+      <p>Total investido: <strong id="totalInvest">R$ 0,00</strong></p>
+
+      <canvas id="grafico" style="max-width:100%;"></canvas>
+
+      <h3 style="margin-top:18px">Lista de Investimentos</h3>
+      <ul id="listaInvestimentos"></ul>
+    </div>
+  </main>
+
+  <!-- edit modal -->
+  <div class="modal" id="modalInvest">
+    <div class="modal-content">
+      <h3 id="modalInvestTitle">Editar Investimento</h3>
+      <input id="editNome" placeholder="Nome do Investimento">
+      <input id="editValor" type="number" placeholder="Valor (R$)">
+      <div style="text-align:right; margin-top:8px;">
+        <button onclick="salvarEdicao()">Salvar</button>
+        <button onclick="fecharModalInvest()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // investimentos logic
+    let Investimentos = JSON.parse(localStorage.getItem("Investimentos") || "[]");
+    let chart;
+    let editIndex = null;
+
+    function atualizarResumo() {
+      const total = investimentos.reduce((s, it) => s + Number(it.valor || 0), 0);
+      document.getElementById("totalInvest").innerText = formatBRL(total);
+    }
+
+    function renderInvestimentos() {
+      const ul = document.getElementById("listaInvestimentos");
+      if(!ul) return;
+      ul.innerHTML = "";
+      investimentos.forEach((it, idx) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<strong>${it.nome}</strong> — ${formatBRL(it.valor)}
+          <div style="margin-top:6px">
+            <button onclick="abrirModalInvest(${idx})">Editar</button>
+            <button onclick="removerInvestimento(${idx})">Remover</button>
+          </div>`;
+        ul.appendChild(li);
+      });
+      atualizarResumo();
+      atualizarGrafico();
+    }
+
+    function adicionarInvestimento(){
+      const nome = document.getElementById("nomeInvest").value.trim();
+      const valor = parseFloat(document.getElementById("valorInvest").value);
+      if(!nome || isNaN(valor) || valor <= 0) return alert("Preencha nome e valor válido");
+      investimentos.push({ nome, valor });
+      localStorage.setItem("Investimentos", JSON.stringify(investimentos));
+      document.getElementById("nomeInvest").value = "";
+      document.getElementById("valorInvest").value = "";
+      renderInvestimentos();
+    }
+
+    function removerInvestimento(i){
+      if(!confirm("Remover este Investimento?")) return;
+      investimentos.splice(i,1);
+      localStorage.setItem("Investimentos", JSON.stringify(investimentos));
+      renderInvestimentos();
+    }
+
+    function abrirModalInvest(i){
+      editIndex = i;
+      document.getElementById("modalInvest").style.display = 'flex';
+      document.getElementById("modalInvestTitle").innerText = 'Editar Investimento';
+      document.getElementById("editNome").value = Investimentos[i].nome;
+      document.getElementById("editValor").value = Investimentos[i].valor;
+    }
+    function fecharModalInvest(){ document.getElementById("modalInvest").style.display = 'none'; editIndex = null; }
+
+    function salvarEdicao(){
+      const nome = document.getElementById("editNome").value.trim();
+      const valor = parseFloat(document.getElementById("editValor").value);
+      if(!nome || isNaN(valor) || valor <= 0) return alert("Preencha nome e valor válido");
+      investimentos[editIndex] = { nome, valor };
+      localStorage.setItem("Investimentos", JSON.stringify(investimentos));
+      fecharModalInvest();
+      renderInvestimentos();
+    }
+
+    function limparInvestimentos(){
+      if(!confirm("Apagar todos os Investimentos?")) return;
+      investimentos = [];
+      localStorage.setItem("Investimentos", JSON.stringify(investimentos));
+      renderInvestimentos();
+    }
+
+    function atualizarGrafico(){
+      const ctx = document.getElementById('grafico').getContext('2d');
+      const labels = investimentos.map((it,i) => `${i+1}. ${it.nome}`);
+      const data = investimentos.map(it => it.valor);
+      if(chart) { chart.data.labels = labels; chart.data.datasets[0].data = data; chart.update(); return; }
+      chart = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'R$', data, backgroundColor: '#c0392b' }] },
+        options: { responsive:true, maintainAspectRatio:false }
+      });
+    }
+
+    // react to storage changes (other tabs)
+    window.addEventListener('storage', (e) => {
+      if(e.key === 'Investimentos') { investimentos = JSON.parse(localStorage.getItem('Investimentos') || '[]'); renderInvestimentos(); }
+    });
+
+    // init
+    renderInvestimentos();
+  </script>
+</body>
+</html>
+
